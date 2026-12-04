@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>قصر هيامي الملكي | ROOH — دار العبايات الملكية</title>
+
+  <!-- Google Fonts: Amiri for Royal Headings & Tajawal for Modern Luxury UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            amiri: ['Amiri', 'serif'],
+            sans: ['Tajawal', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09090B',
+            palaceDark: '#12100E',
+            royalGold: '#D4AF37',
+            champagne: '#F3E5AB',
+            antiqueGold: '#996515',
+            emeraldVelvet: '#063729',
+            burgundyVelvet: '#4A0E17',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Three.js & OrbitControls via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #09090B;
+      color: #F8F5EE;
+      font-family: 'Tajawal', sans-serif;
+    }
+
+    /* Custom Scrollbar for Luxury Panels */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(18, 16, 14, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #D4AF37, #996515);
+      border-radius: 10px;
+    }
+
+    /* Glassmorphism & Gold Shimmer */
+    .luxury-glass {
+      background: linear-gradient(145deg, rgba(16, 14, 12, 0.84), rgba(10, 9, 8, 0.92));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(243, 229, 171, 0.15);
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #F9E596 0%, #D4AF37 45%, #AA7C11 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #DFBD69 0%, #B8860B 100%);
+      color: #0B0A08;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.25);
+    }
+    .gold-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(212, 175, 55, 0.45);
+      filter: brightness(1.07);
+    }
+    .gold-btn:active {
+      transform: translateY(0);
+    }
+
+    /* 3D Floating Hotspot Labels */
+    .hotspot-tag {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      z-index: 15;
+    }
+    .hotspot-tag:hover {
+      transform: translate(-50%, -108%) scale(1.06);
+      z-index: 25;
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(212, 175, 55, 0); }
+    }
+    .pulse-ring {
+      animation: pulseGold 2.4s infinite;
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .shimmer-line::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 240, 180, 0.35), transparent);
+      animation: shimmerSweep 3s infinite;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+  </style>
+</head>
+<body class="select-none">
+
+  <!-- ==================== GRAND ENTRANCE CURTAIN / LOADER ==================== -->
+  <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#070605] transition-opacity duration-1000">
+    <!-- Decorative Islamic Geometric Frame -->
+    <div class="relative flex flex-col items-center p-8 sm:p-12 max-w-lg text-center">
+      <div class="w-24 h-24 sm:w-28 sm:h-28 mb-6 rounded-full border border-royalGold/40 flex items-center justify-center relative">
+        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full border border-royalGold/70 rotate-45 flex items-center justify-center">
+          <span class="font-amiri text-3xl sm:text-4xl font-bold gold-gradient-text -rotate-45 tracking-widest">ROOH</span>
+        </div>
+      </div>
+
+      <p class="text-xs sm:text-sm tracking-[0.35em] text-champagne/70 uppercase mb-2">دار الأزياء الملكية</p>
+      <h1 class="font-amiri text-4xl sm:text-6xl font-bold gold-gradient-text mb-3">قصر هيامي الملكي | ROOH</h1>
+      <p class="text-sm sm:text-base text-stone-300/80 max-w-md leading-relaxed mb-8">
+        أهلاً بك عند عتبة الفخامة.. حيث تلتقي عراقة التطريز الشرقي بهيبة القصور الملكية.
+      </p>
+
+      <!-- Progress Bar -->
+      <div class="w-64 sm:w-80 h-1 bg-stone-800 rounded-full overflow-hidden mb-3 relative">
+        <div id="loader-bar" class="h-full bg-gradient-to-l from-champagne via-royalGold to-antiqueGold w-0 transition-all duration-300"></div>
+      </div>
+      <span id="loader-text" class="text-xs text-royalGold/90 font-medium">جاري فتح أبواب القصر الملكي...</span>
+
+      <button id="enter-palace-btn" class="hidden mt-6 px-8 py-3.5 rounded-full gold-btn font-bold text-base sm:text-lg tracking-wide cursor-pointer">
+        ادخل إلى قصر هيامي الملكي
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN 3D PALACE CANVAS CONTAINER ==================== -->
+  <div id="palace-container" class="fixed inset-0 w-full h-full z-0"></div>
+
+  <!-- Floating 3D World Hotspots Layer -->
+  <div id="hotspots-layer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+  <!-- ==================== TOP PALACE HEADER HUD ==================== -->
+  <header id="palace-hud-top" class="fixed top-0 inset-x-0 z-20 p-3 sm:p-5 pointer-events-none flex items-center justify-between gap-2">
+    <!-- Brand Crest -->
+    <div class="luxury-glass pointer-events-auto rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3 flex items-center gap-3">
+      <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl border border-royalGold/50 bg-gradient-to-br from-royalGold/20 to-transparent flex items-center justify-center shrink-0">
+        <span class="font-amiri font-bold text-lg sm:text-xl gold-gradient-text">رُوح</span>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-amiri text-lg sm:text-2xl font-bold gold-gradient-text leading-none">قصر هيامي الملكي | ROOH</h1>
+        </div>
+        <p class="text-[11px] sm:text-xs text-stone-400 mt-0.5">البوتيك الملكي الافتراضي • تشكيلة 2026</p>
+      </div>
+    </div>
+
+    <!-- Palace Controls & Royal Bag -->
+    <div class="flex items-center gap-2 sm:gap-3 pointer-events-auto">
+      <!-- Camera Viewpoint Toggle -->
+      <button id="btn-reset-door" title="العودة لمدخل القصر" class="luxury-glass hover:border-royalGold/70 text-champagne px-3 py-2.5 sm:px-4 sm:py-3 rounded-2xl text-xs sm:text-sm font-medium flex items-center gap-2 transition cursor-pointer">
+        <svg class="w-4 h-4 text-royalGold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span class="hidden md:inline">منظور الباب الرئيسي</span>
+      </button>
+
+      <!-- Auto Tour Toggle -->
+      <button id="btn-auto-tour" title="جولة ملكية تلقائية" class="luxury-glass hover:border-royalGold/70 text-stone-200 px-3 py-2.5 sm:px-4 sm:py-3 rounded-2xl text-xs sm:text-sm font-medium flex items-center gap-2 transition cursor-pointer">
+        <svg class="w-4 h-4 text-royalGold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        </svg>
+        <span class="hidden sm:inline" id="tour-label">جولة بالقصر</span>
+      </button>
+
+      <!-- Ambient Sound Synth Toggle (Tone.js / WebAudio) -->
+      <button id="btn-sound" title="أجواء القصر الصوتية" class="luxury-glass hover:border-royalGold/70 text-royalGold p-2.5 sm:p-3 rounded-2xl transition cursor-pointer">
+        <svg id="sound-icon-off" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+        </svg>
+        <svg id="sound-icon-on" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+        </svg>
+      </button>
+
+      <!-- Shopping Bag Button -->
+      <button id="btn-open-bag" class="luxury-glass hover:border-royalGold text-champagne px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl flex items-center gap-2 transition relative cursor-pointer">
+        <svg class="w-5 h-5 text-royalGold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+        </svg>
+        <span class="text-xs sm:text-sm font-bold hidden sm:inline">الحقيبة الملكية</span>
+        <span id="bag-count" class="bg-royalGold text-obsidian text-xs font-extrabold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== PALACE NAVIGATION & QUICK ABAYA DOCK ==================== -->
+  <div id="palace-hud-bottom" class="fixed bottom-0 inset-x-0 z-20 p-3 sm:p-5 pointer-events-none flex flex-col items-center gap-2.5">
+    <!-- Hint Banner -->
+    <div class="luxury-glass px-4 py-1.5 rounded-full text-[11px] sm:text-xs text-champagne/90 flex items-center gap-2 pointer-events-auto">
+      <span class="w-2 h-2 rounded-full bg-royalGold animate-ping"></span>
+      <span>اسحب لاستكشاف بهو القصر أو اضغط على أي عباية لاستعراضها على المانيكان 3D</span>
+    </div>
+
+    <!-- Horizontal Abaya Carousel Selector -->
+    <div id="abaya-dock" class="luxury-glass pointer-events-auto w-full max-w-5xl rounded-2xl p-2 sm:p-2.5 flex items-center gap-2 sm:gap-3 overflow-x-auto">
+      <!-- Populated dynamically via JS -->
+    </div>
+  </div>
+
+  <!-- ==================== 3D MANNEQUIN & EMBROIDERY STUDIO MODAL ==================== -->
+  <section id="mannequin-studio" class="fixed inset-0 z-30 hidden bg-[#080706]/95 backdrop-blur-xl flex flex-col lg:flex-row overflow-hidden transition-opacity duration-500">
+    
+    <!-- LEFT/TOP: Interactive 3D Mannequin Viewport -->
+    <div class="relative w-full lg:w-[58%] h-[52vh] lg:h-full bg-gradient-to-b from-[#17130E] via-[#0D0B09] to-[#070605] border-b lg:border-b-0 lg:border-l border-royalGold/25 flex flex-col">
+      
+      <!-- Studio Top Bar -->
+      <div class="absolute top-3 inset-x-3 sm:top-5 sm:inset-x-5 z-20 flex items-center justify-between pointer-events-none">
+        <button id="btn-close-studio" class="luxury-glass pointer-events-auto hover:border-royalGold text-champagne px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition cursor-pointer">
+          <svg class="w-4 h-4 text-royalGold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+          <span>العودة إلى بهو القصر</span>
+        </button>
+
+        <div class="luxury-glass px-3.5 py-2 rounded-xl text-xs text-royalGold font-medium hidden sm:flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+          </svg>
+          <span>اسحب للتدوير 360° • قرّب لرؤية خيوط التطريز</span>
+        </div>
+      </div>
+
+      <!-- 3D Mannequin Canvas -->
+      <div id="mannequin-canvas-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+      <!-- Camera Angle & Embroidery Zoom Presets -->
+      <div class="absolute bottom-3 inset-x-3 sm:bottom-5 sm:inset-x-5 z-20 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 pointer-events-none">
+        <button data-cam="full" class="cam-preset-btn pointer-events-auto luxury-glass border-royalGold bg-royalGold/20 text-champagne px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+          إطلالة كاملة
+        </button>
+        <button data-cam="embroidery" class="cam-preset-btn pointer-events-auto luxury-glass hover:border-royalGold/70 text-stone-200 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-royalGold"></span>
+          <span>تقريب التطريز الملكي</span>
+        </button>
+        <button data-cam="sleeves" class="cam-preset-btn pointer-events-auto luxury-glass hover:border-royalGold/70 text-stone-200 px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+          تفاصيل الأكمام
+        </button>
+        <button data-cam="back" class="cam-preset-btn pointer-events-auto luxury-glass hover:border-royalGold/70 text-stone-200 px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+          الظهر والانسيابية
+        </button>
+        <button id="btn-toggle-spin" class="pointer-events-auto luxury-glass hover:border-royalGold/70 text-royalGold px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer">
+          تدوير تلقائي
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT/BOTTOM: Customization, Price, Details & Curated Perfume -->
+    <div class="w-full lg:w-[42%] h-[48vh] lg:h-full overflow-y-auto p-4 sm:p-7 lg:p-8 flex flex-col justify-between bg-gradient-to-b from-[#110F0D] to-[#090807]">
+      <div class="space-y-6">
+        
+        <!-- Header: Collection Tag, Name & USD Price -->
+        <div class="border-b border-royalGold/20 pb-5">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span id="studio-badge" class="text-[11px] font-bold tracking-wider uppercase px-3 py-1 rounded-full bg-royalGold/15 text-royalGold border border-royalGold/30">
+              إصدار القصر الحصري
+            </span>
+            <span id="studio-code" class="text-xs text-stone-400 font-mono">ROOH-01</span>
+          </div>
+          
+          <div class="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="studio-title" class="font-amiri text-3xl sm:text-4xl font-bold text-champagne">عباية هيبة السلطان</h2>
+            <div class="text-left">
+              <span id="studio-price" class="font-amiri text-3xl sm:text-4xl font-bold gold-gradient-text">$480</span>
+              <span class="text-xs text-stone-400 block">شامل التغليف الملكي</span>
+            </div>
+          </div>
+
+          <p id="studio-desc" class="text-sm text-stone-300/90 leading-relaxed mt-3">
+            مصنوعة يدوياً من الكريب الملكي الياباني الفاخر مع تطريز بخيوط الذهب الفرنسي المستوحى من أقواس قصر أسامة.
+          </p>
+        </div>
+
+        <!-- Step 1: Live Color Selector -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <label class="text-sm font-bold text-champagne">اختر لون العباية (يعرض مباشرة على المانيكان):</label>
+            <span id="selected-color-name" class="text-xs font-bold text-royalGold">أسود ملكي فاحم</span>
+          </div>
+          <div id="color-swatches" class="flex flex-wrap gap-3">
+            <!-- Swatches injected dynamically -->
+          </div>
+        </div>
+
+        <!-- Step 2: Size Selector -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <label class="text-sm font-bold text-champagne">اختر القياس المناسب:</label>
+            <button id="btn-size-guide" class="text-xs text-royalGold underline hover:text-champagne cursor-pointer">دليل القياسات الملكي</button>
+          </div>
+          <div id="size-pills" class="grid grid-cols-5 gap-2 sm:gap-3">
+            <!-- Size buttons injected dynamically -->
+          </div>
+          <!-- Collapsible Size Guide -->
+          <div id="size-guide-box" class="hidden mt-3 p-3 rounded-xl bg-stone-900/90 border border-royalGold/25 text-xs text-stone-300">
+            <div class="grid grid-cols-3 gap-2 text-center font-medium">
+              <div class="text-royalGold">القياس</div>
+              <div class="text-royalGold">الطول (سم)</div>
+              <div class="text-royalGold">محيط الصدر</div>
+              <div>50</div><div>127 سم</div><div>51 سم</div>
+              <div>52</div><div>132 سم</div><div>53 سم</div>
+              <div>54</div><div>137 سم</div><div>56 سم</div>
+              <div>56</div><div>142 سم</div><div>59 سم</div>
+              <div>58</div><div>147 سم</div><div>62 سم</div>
+              <div>60</div><div>152 سم</div><div>65 سم</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Curated Perfume Pairing ("العطر المناسب لها") -->
+        <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-[#1C1610] via-[#13100C] to-[#0C0A08] border border-royalGold/35 relative overflow-hidden">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="text-royalGold text-base">✦</span>
+            <h3 class="font-amiri text-xl font-bold gold-gradient-text">العطر الملكي المناسب لهذه العباية</h3>
+          </div>
+
+          <div class="flex items-start gap-4">
+            <!-- Ornate SVG Perfume Bottle Illustration -->
+            <div class="w-16 h-24 sm:w-20 sm:h-28 rounded-xl bg-black/50 border border-royalGold/30 flex items-center justify-center shrink-0 p-2 relative">
+              <svg viewBox="0 0 80 120" class="w-full h-full drop-shadow-[0_0_12px_rgba(212,175,55,0.45)]">
+                <!-- Cap -->
+                <polygon points="32,8 48,8 52,22 28,22" fill="#D4AF37" />
+                <rect x="34" y="22" width="12" height="8" fill="#996515" />
+                <!-- Crystal Bottle -->
+                <path d="M22,32 L58,32 L66,52 L60,108 L20,108 L14,52 Z" fill="url(#perfumeGrad)" stroke="#F3E5AB" stroke-width="1.5"/>
+                <!-- Gold Label -->
+                <rect x="25" y="54" width="30" height="36" rx="3" fill="#0B0A08" stroke="#D4AF37" stroke-width="1"/>
+                <text x="40" y="70" text-anchor="middle" fill="#D4AF37" font-family="Amiri" font-size="8" font-weight="bold">ROOH</text>
+                <text x="40" y="81" text-anchor="middle" fill="#F3E5AB" font-family="Tajawal" font-size="5">PARFUM</text>
+                <defs>
+                  <linearGradient id="perfumeGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.45"/>
+                    <stop offset="50%" stop-color="#784B08" stop-opacity="0.7"/>
+                    <stop offset="100%" stop-color="#1E150A" stop-opacity="0.9"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <h4 id="perfume-name" class="font-amiri text-lg sm:text-xl font-bold text-champagne truncate">عود هيامي المعتق</h4>
+                <span id="perfume-price" class="text-sm font-bold text-royalGold shrink-0">$165</span>
+              </div>
+              <p id="perfume-notes" class="text-xs text-royalGold/90 font-medium mt-1">
+                النوتات: دهن عود كمبودي • زعفران ملكي • عنبر دافئ
+              </p>
+              <p id="perfume-reason" class="text-xs text-stone-300/85 leading-relaxed mt-2">
+                يتناغم ثبات العود المعتق مع فخامة الكريب الثقيل والتطريز الذهبي ليمنحك حضوراً آسراً في السهرات الملكية.
+              </p>
+
+              <button id="btn-add-perfume" class="mt-3 px-3.5 py-1.5 rounded-lg border border-royalGold/60 hover:bg-royalGold hover:text-obsidian text-champagne text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                <span>+ أضف العطر مع العباية</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Action CTA -->
+      <div class="pt-5 mt-6 border-t border-royalGold/20 flex items-center gap-3">
+        <button id="btn-add-abaya" class="flex-1 py-3.5 px-6 rounded-2xl gold-btn font-bold text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <span>أضف العباية إلى الحقيبة الملكية</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ROYAL SHOPPING BAG DRAWER ==================== -->
+  <aside id="bag-drawer" class="fixed inset-0 z-40 hidden">
+    <div id="bag-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="absolute top-0 left-0 h-full w-full max-w-md luxury-glass border-r border-royalGold/30 flex flex-col justify-between p-5 sm:p-6">
+      
+      <!-- Drawer Header -->
+      <div class="flex items-center justify-between border-b border-royalGold/20 pb-4">
+        <div>
+          <h3 class="font-amiri text-2xl font-bold gold-gradient-text">الحقيبة الملكية</h3>
+          <p class="text-xs text-stone-400">مختاراتك من قصر هيامي الملكي | ROOH</p>
+        </div>
+        <button id="btn-close-bag" class="p-2 rounded-xl border border-stone-700 hover:border-royalGold text-stone-300 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Bag Items List -->
+      <div id="bag-items-container" class="flex-1 overflow-y-auto py-4 space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Drawer Footer / Checkout -->
+      <div class="border-t border-royalGold/20 pt-4 space-y-3">
+        <div class="flex items-center justify-between text-sm text-stone-300">
+          <span>الشحن الملكي السريع (دولي)</span>
+          <span class="text-royalGold font-bold">مجاني</span>
+        </div>
+        <div class="flex items-center justify-between text-lg font-bold">
+          <span class="text-champagne">الإجمالي الكلي</span>
+          <span id="bag-total" class="font-amiri text-2xl gold-gradient-text">$0</span>
+        </div>
+        <button id="btn-checkout" class="w-full py-3.5 rounded-2xl gold-btn font-bold text-base cursor-pointer">
+          إتمام الطلب الملكي
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== LUXURY TOAST NOTIFICATION ==================== -->
+  <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-3">
+    <div class="luxury-glass border-royalGold px-5 py-3 rounded-2xl flex items-center gap-3 shadow-2xl">
+      <span class="w-6 h-6 rounded-full bg-royalGold text-obsidian flex items-center justify-center font-bold text-sm">✓</span>
+      <span id="toast-message" class="text-sm font-bold text-champagne">تمت الإضافة إلى الحقيبة الملكية</span>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC & 3D ENGINES ==================== -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. ROYAL CATALOG DATA (عبايات قصر هيامي الملكي والعطور المرافقة)
+     * ============================================================================
+     */
+    const ABAYA_COLLECTION = [
+      {
+        id: 'haybat-sultan',
+        code: 'ROOH-01',
+        name: 'عباية هيبة السلطان',
+        badge: 'الأكثر طلباً في القصر',
+        price: 480,
+        fabric: 'كريب ملكي ياباني فاخر مع تدخيلات حرير',
+        description: 'تحفة فنية مستوحاة من أقواس قصر هيامي الملكي المذهّبة، تتميز بقصة انسيابية مهيبة وتطريز يدوي كثيف بخيوط الذهب الفرنسي على الصدر والأكمام.',
+        embroideryStyle: 'royal_arabesque',
+        materialType: 'silk_crepe',
+        defaultColor: '#0C0C0E',
+        colors: [
+          { name: 'أسود ملكي فاحم', hex: '#0C0C0E', thread: '#E6C252', sheen: '#2A2518' },
+          { name: 'زمردي قصر هيامي', hex: '#073628', thread: '#F3DC8B', sheen: '#145C46' },
+          { name: 'كحلي ليلي عميق', hex: '#0E1933', thread: '#E2E8F0', sheen: '#233A6E' },
+          { name: 'عنابي مخملي', hex: '#480D18', thread: '#E6C252', sheen: '#7D1B2E' },
+          { name: 'عاجي لؤلؤي', hex: '#EAE2D3', thread: '#B8860B', sheen: '#FFFDF9' }
+        ],
+        perfume: {
+          id: 'perfume-oud-hiyami',
+          name: 'عطر عود هيامي الملكي',
+          price: 165,
+          notes: 'دهن عود كمبودي معتق • زعفران أحمر • عنبر رمادي',
+          reason: 'نفحات العود الثقيل والزعفران تعزز فخامة التطريز الذهبي وتمنحك هالة ملكية تدوم طوال السهرة.'
+        },
+        // 3D Position in the Grand Palace Hall
+        palacePos: { x: -6.5, y: 0, z: -4 },
+        palaceRotY: Math.PI / 5
+      },
+      {
+        id: 'layali-rooh',
+        code: 'ROOH-02',
+        name: 'عباية ليالي رُوح المخملية',
+        badge: 'إصدار السهرات الملكية',
+        price: 560,
+        fabric: 'مخمل حريري فرنسي مطرز بالكريستال الذهبي',
+        description: 'مصممة لسهرات القصور الاستثنائية، تجمع بين دفء المخمل الفاخر وبريق النقوش الأندلسية المتناثرة على الأكتاف والحواف السفلية.',
+        embroideryStyle: 'andalusian_gold',
+        materialType: 'royal_velvet',
+        defaultColor: '#480D18',
+        colors: [
+          { name: 'عنابي مخملي ملكي', hex: '#480D18', thread: '#F3DC8B', sheen: '#8A1C32' },
+          { name: 'أسود ليلي', hex: '#0B0B0D', thread: '#E6C252', sheen: '#2E2A20' },
+          { name: 'أخضر ملكي داكن', hex: '#083326', thread: '#E6C252', sheen: '#16634B' },
+          { name: 'بني شوكولاتة فاخر', hex: '#2A1810', thread: '#E8C568', sheen: '#593625' }
+        ],
+        perfume: {
+          id: 'perfume-amber-rooh',
+          name: 'عطر عنبر الروح (Amber Rooh)',
+          price: 150,
+          notes: 'عنبر دافئ • ورد طائفي • فانيليا مدغشقر وبخور',
+          reason: 'دفء العنبر والورد الطائفي يذوب بتناغم ساحر مع ملمس المخمل الحريري ليترك أثراً لا يُنسى.'
+        },
+        palacePos: { x: 6.5, y: 0, z: -4 },
+        palaceRotY: -Math.PI / 5
+      },
+      {
+        id: 'jawharat-sharq',
+        code: 'ROOH-03',
+        name: 'عباية جوهرة الشرق',
+        badge: 'تصميم حصري',
+        price: 420,
+        fabric: 'حرير التفتا الطبيعي مع أكمام كلوش مطرزة',
+        description: 'تتألق بقصة أكمام واسعة مزدانة بزخارف هندسية دقيقة مستوحاة من مشربيات القصر، تمنحك حرية الحركة وأناقة لا تضاهى.',
+        embroideryStyle: 'mashrabiya_lace',
+        materialType: 'taffeta_silk',
+        defaultColor: '#073628',
+        colors: [
+          { name: 'زمردي ملكي', hex: '#073628', thread: '#F3DC8B', sheen: '#186B52' },
+          { name: 'أسود كلاسيكي', hex: '#0D0D10', thread: '#D4AF37', sheen: '#2B2B33' },
+          { name: 'ذهبي رملي ناعم', hex: '#C2A36B', thread: '#3D2B10', sheen: '#E8CFA0' },
+          { name: 'كحلي ياقوتي', hex: '#102042', thread: '#F3DC8B', sheen: '#254485' }
+        ],
+        perfume: {
+          id: 'perfume-ward-taifi',
+          name: 'عطر ورد القصر الطائفي',
+          price: 140,
+          notes: 'ورد طائفي نقي • مسك أبيض • خشب الصندل',
+          reason: 'نعومة الورد الطائفي والمسك الأبيض تكمل انسيابية حرير التفتا وتضفي إشراقة ناعمة.'
+        },
+        palacePos: { x: -7.5, y: 0, z: -13 },
+        palaceRotY: Math.PI / 3.5
+      },
+      {
+        id: 'bariq-almas',
+        code: 'ROOH-04',
+        name: 'عباية بريق الألماس الفضي',
+        badge: 'تطريز يدوي 120 ساعة',
+        price: 620,
+        fabric: 'كريب صالونة كوري درجة أولى بتطريز بلاتيني',
+        description: 'قطعة نادرة استغرق تطريزها 120 ساعة من العمل اليدوي المتقن بخيوط الفضة والبلاتين اللامعة على كامل الواجهة الأمامية.',
+        embroideryStyle: 'royal_arabesque',
+        materialType: 'silk_crepe',
+        defaultColor: '#0E1933',
+        colors: [
+          { name: 'كحلي ليلي ملكي', hex: '#0E1933', thread: '#F1F5F9', sheen: '#253E78' },
+          { name: 'أسود فاحم', hex: '#0A0A0C', thread: '#E2E8F0', sheen: '#262930' },
+          { name: 'رمادي لؤلؤي داكن', hex: '#2D3138', thread: '#F8FAFC', sheen: '#525863' },
+          { name: 'عاجي ملكي', hex: '#EFE8DA', thread: '#94742C', sheen: '#FFFFFF' }
+        ],
+        perfume: {
+          id: 'perfume-musk-qasr',
+          name: 'عطر مسك القصر الأبيض',
+          price: 135,
+          notes: 'مسك الغزال الأبيض • زهر البرتقال • أخشاب الأرز',
+          reason: 'نقاء المسك الأبيض يعكس بريق التطريز الفضي ويمنحك إحساساً بالانتعاش والرقي طوال اليوم.'
+        },
+        palacePos: { x: 7.5, y: 0, z: -13 },
+        palaceRotY: -Math.PI / 3.5
+      },
+      {
+        id: 'taj-almalika',
+        code: 'ROOH-05',
+        name: 'عباية تاج الملكة (بشت ملكي)',
+        badge: 'مجموعة البشت الفاخر',
+        price: 530,
+        fabric: 'لينن حريري فاخر بقصة بشت عربي أصيل',
+        description: 'تجمع بين هيبة البشت العربي التقليدي وعصرية القصات الحديثة، مع إطار ذهبي منسوج بدقة على طول الحواف والأكتاف.',
+        embroideryStyle: 'andalusian_gold',
+        materialType: 'taffeta_silk',
+        defaultColor: '#EAE2D3',
+        colors: [
+          { name: 'عاجي لؤلؤي ملكي', hex: '#EAE2D3', thread: '#AA7C11', sheen: '#FFFDF7' },
+          { name: 'أسود ملكي', hex: '#0C0C0E', thread: '#E6C252', sheen: '#2E291D' },
+          { name: 'بيج صحراوي فاخر', hex: '#CBB692', thread: '#5E4212', sheen: '#EAD8B7' },
+          { name: 'زمردي عميق', hex: '#073628', thread: '#E6C252', sheen: '#16664E' }
+        ],
+        perfume: {
+          id: 'perfume-sultan-incense',
+          name: 'عطر بخور السلطان الخاص',
+          price: 175,
+          notes: 'لبان عماني ملكي • عود هندي • هيل وجلد فاخر',
+          reason: 'عبق اللبان العماني والعود الهندي يليق بهيبة البشت الملكي ويمنحك حضوراً استثنائياً في المناسبات الكبرى.'
+        },
+        palacePos: { x: 0, y: 0, z: -19 },
+        palaceRotY: 0
+      }
+    ];
+
+    const SIZES = ['50', '52', '54', '56', '58', '60'];
+
+    // Application State
+    const state = {
+      currentAbaya: ABAYA_COLLECTION[0],
+      selectedColor: ABAYA_COLLECTION[0].colors[0],
+      selectedSize: '54',
+      bag: [],
+      isAutoTour: false,
+      isStudioOpen: false,
+      isMannequinSpinning: false,
+      soundEnabled: false
+    };
+
+    /**
+     * ============================================================================
+     * 2. PHOTOREALISTIC PBR TEXTURE GENERATOR (الرخام الإيطالي، السجاد، والتطريز)
+     * ============================================================================
+     */
+    function createMarbleTexture(baseColor = '#F4EFE6', veinColor = '#C9B38C', goldInlay = true) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 1024;
+      const ctx = canvas.getContext('2d');
+
+      // Rich stone gradient base
+      const grad = ctx.createLinearGradient(0, 0, 1024, 1024);
+      grad.addColorStop(0, baseColor);
+      grad.addColorStop(0.5, '#1D1915');
+      grad.addColorStop(1, baseColor);
+      ctx.fillStyle = baseColor;
+      ctx.fillRect(0, 0, 1024, 1024);
+
+      // Multi-layered organic Italian marble veining
+      for (let layer = 0; layer < 2; layer++) {
+        ctx.strokeStyle = layer === 0 ? veinColor : 'rgba(255, 245, 220, 0.22)';
+        ctx.globalAlpha = layer === 0 ? 0.32 : 0.16;
+        for (let i = 0; i < 26; i++) {
+          ctx.beginPath();
+          ctx.lineWidth = Math.random() * 4.5 + 0.6;
+          let x = Math.random() * 1024;
+          let y = 0;
+          ctx.moveTo(x, y);
+          while (y < 1024) {
+            y += 28;
+            x += (Math.random() - 0.5) * 65;
+            ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      // Islamic Geometric Gold Tile Border & Octagram Rosette
+      if (goldInlay) {
+        ctx.globalAlpha = 0.92;
+        ctx.strokeStyle = '#D4AF37';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(16, 16, 992, 992);
+        ctx.lineWidth = 3;
+        ctx.strokeRect(38, 38, 948, 948);
+
+        // Central 8-point Islamic Star Inlay
+        ctx.save();
+        ctx.translate(512, 512);
+        ctx.fillStyle = 'rgba(212, 175, 55, 0.14)';
+        for (let r = 0; r < 2; r++) {
+          ctx.rotate((r * Math.PI) / 4);
+          ctx.strokeRect(-110, -110, 220, 220);
+          ctx.fillRect(-110, -110, 220, 220);
+        }
+        ctx.restore();
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function createRoyalCarpetTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 1024;
+      const ctx = canvas.getContext('2d');
+
+      // Deep velvet crimson base
+      ctx.fillStyle = '#380811';
+      ctx.fillRect(0, 0, 512, 1024);
+
+      // Woven fabric micro-grain
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      for (let y = 0; y < 1024; y += 3) {
+        ctx.fillRect(0, y, 512, 1);
+      }
+
+      // Ornate Gold Borders
+      ctx.strokeStyle = '#D4AF37';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(22, 10, 468, 1004);
+      ctx.lineWidth = 3;
+      ctx.strokeRect(38, 10, 436, 1004);
+
+      // Repeating Persian/Arabesque Medallions
+      for (let cy = 128; cy < 1024; cy += 256) {
+        ctx.save();
+        ctx.translate(256, cy);
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+        ctx.lineWidth = 2.5;
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
+          ctx.beginPath();
+          ctx.ellipse(Math.cos(a) * 55, Math.sin(a) * 55, 34, 12, a, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, 24, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1, 6);
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    /**
+     * Generates Paired Color Map + Relief Bump Map + Metallic Roughness Map
+     * so close-up 3D inspection reveals realistic raised golden/silver threads!
+     */
+    function createAbayaPBRMaps(fabricHex, threadHex, style = 'royal_arabesque') {
+      const size = 1024;
+      const colorCanvas = document.createElement('canvas');
+      const bumpCanvas = document.createElement('canvas');
+      const roughCanvas = document.createElement('canvas');
+
+      [colorCanvas, bumpCanvas, roughCanvas].forEach((c) => {
+        c.width = size;
+        c.height = size;
+      });
+
+      const cCtx = colorCanvas.getContext('2d');
+      const bCtx = bumpCanvas.getContext('2d');
+      const rCtx = roughCanvas.getContext('2d');
+
+      // 1. Base Fabric Fill
+      cCtx.fillStyle = fabricHex;
+      cCtx.fillRect(0, 0, size, size);
+
+      bCtx.fillStyle = '#181818'; // Base low elevation
+      bCtx.fillRect(0, 0, size, size);
+
+      rCtx.fillStyle = '#C8C8C8'; // Matte silk/crepe base roughness (~0.78)
+      rCtx.fillRect(0, 0, size, size);
+
+      // 2. Fine Woven Silk/Crepe Micro-threads across all 3 maps
+      for (let y = 0; y < size; y += 3) {
+        cCtx.fillStyle = y % 6 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.06)';
+        cCtx.fillRect(0, y, size, 1);
+        bCtx.fillStyle = y % 6 === 0 ? '#262626' : '#121212';
+        bCtx.fillRect(0, y, size, 1);
+      }
+
+      // Helper to draw raised metallic embroidery simultaneously on Color, Bump, and Roughness maps
+      const drawEmbroideryPath = (drawFn, lineWidth = 3, isFill = false) => {
+        // Color Map (Metallic Thread + subtle warm shadow)
+        cCtx.save();
+        cCtx.strokeStyle = threadHex;
+        cCtx.fillStyle = threadHex;
+        cCtx.lineWidth = lineWidth;
+        cCtx.shadowColor = 'rgba(0,0,0,0.55)';
+        cCtx.shadowBlur = 4;
+        drawFn(cCtx);
+        isFill ? cCtx.fill() : cCtx.stroke();
+        cCtx.restore();
+
+        // Bump Map (Bright white = raised 3D embroidery relief)
+        bCtx.save();
+        bCtx.strokeStyle = '#FFFFFF';
+        bCtx.fillStyle = '#FFFFFF';
+        bCtx.lineWidth = lineWidth + 1;
+        drawFn(bCtx);
+        isFill ? bCtx.fill() : bCtx.stroke();
+        bCtx.restore();
+
+        // Roughness Map (Darker = glossy metallic sheen on threads)
+        rCtx.save();
+        rCtx.strokeStyle = '#303030';
+        rCtx.fillStyle = '#303030';
+        rCtx.lineWidth = lineWidth;
+        drawFn(rCtx);
+        isFill ? rCtx.fill() : rCtx.stroke();
+        rCtx.restore();
+      };
+
+      const centerX = 512;
+
+      // 3. Front Royal Placket Vertical Embroidery
+      [-36, 36].forEach((offset) => {
+        const dir = offset > 0 ? 1 : -1;
+        drawEmbroideryPath((ctx) => {
+          ctx.beginPath();
+          ctx.moveTo(centerX + offset, 0);
+          ctx.lineTo(centerX + offset, size);
+        }, 4.5, false);
+
+        drawEmbroideryPath((ctx) => {
+          ctx.beginPath();
+          ctx.moveTo(centerX + offset + dir * 7, 0);
+          ctx.lineTo(centerX + offset + dir * 7, size);
+        }, 1.5, false);
+
+        for (let y = 18; y < size - 18; y += 26) {
+          // Scalloped filigree arches
+          drawEmbroideryPath((ctx) => {
+            ctx.beginPath();
+            ctx.arc(centerX + offset + dir * 15, y, 11, -Math.PI / 2, Math.PI / 2, dir < 0);
+          }, 2.4, false);
+
+          // Embroidered teardrop leaves
+          drawEmbroideryPath((ctx) => {
+            ctx.beginPath();
+            ctx.ellipse(centerX + offset + dir * 24, y + 7, 9, 3.2, dir * 0.55, 0, Math.PI * 2);
+          }, 1, true);
+
+          // Metallic sequin/pearl dots
+          drawEmbroideryPath((ctx) => {
+            ctx.beginPath();
+            ctx.arc(centerX + offset + dir * 34, y + 13, 3.6, 0, Math.PI * 2);
+          }, 1, true);
+        }
+      });
+
+      // 4. Chest Royal Arabesque Medallions
+      [-118, 118].forEach((chestX) => {
+        const cx = centerX + chestX;
+        const cy = 285;
+
+        [20, 42, 66, 76].forEach((r, idx) => {
+          drawEmbroideryPath((ctx) => {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          }, idx === 2 ? 3.5 : 1.8, false);
+        });
+
+        // 16-petal intricate rosette
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
+          drawEmbroideryPath((ctx) => {
+            ctx.beginPath();
+            ctx.ellipse(cx + Math.cos(a) * 52, cy + Math.sin(a) * 52, 14, 4.5, a, 0, Math.PI * 2);
+          }, 1, true);
+
+          drawEmbroideryPath((ctx) => {
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(a) * 86, cy + Math.sin(a) * 86, 3.8, 0, Math.PI * 2);
+          }, 1, true);
+        }
+      });
+
+      // 5. Grand Bottom Hem Palace Border
+      [905, 998].forEach((hy) => {
+        drawEmbroideryPath((ctx) => {
+          ctx.beginPath();
+          ctx.moveTo(0, hy);
+          ctx.lineTo(size, hy);
+        }, 5, false);
+      });
+
+      for (let x = 16; x < size; x += 32) {
+        drawEmbroideryPath((ctx) => {
+          ctx.beginPath();
+          ctx.moveTo(x, 912);
+          ctx.lineTo(x + 16, 952);
+          ctx.lineTo(x, 992);
+          ctx.lineTo(x - 16, 952);
+          ctx.closePath();
+        }, 2.4, false);
+
+        drawEmbroideryPath((ctx) => {
+          ctx.beginPath();
+          ctx.arc(x, 952, 4.2, 0, Math.PI * 2);
+        }, 1, true);
+      }
+
+      const map = new THREE.CanvasTexture(colorCanvas);
+      const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+      const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+      [map, bumpMap, roughnessMap].forEach((t) => {
+        t.anisotropy = 8;
+      });
+
+      return { map, bumpMap, roughnessMap };
+    }
+
+    /**
+     * ============================================================================
+     * 3. 3D PALACE SCENE (قصر هيامي الملكي - منظور الوقوف على الباب والبهو الملكي)
+     * ============================================================================
+     */
+    let palaceScene, palaceCamera, palaceRenderer, palaceControls;
+    let palaceAbayaMeshes = [];
+    let chandelierGroup;
+    let targetCamPos = null;
+    let targetLookAt = null;
+    let mouseParallax = { x: 0, y: 0 };
+
+    // Entrance Doorway First-Person Perspective
+    const DOOR_CAM_POS = new THREE.Vector3(0, 2.35, 11.6);
+    const DOOR_LOOK_AT = new THREE.Vector3(0, 2.1, -8.0);
+
+    function initPalace3D() {
+      const container = document.getElementById('palace-container');
+      palaceScene = new THREE.Scene();
+      palaceScene.background = new THREE.Color('#090705');
+      palaceScene.fog = new THREE.FogExp2('#0D0A07', 0.022);
+
+      palaceCamera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 100);
+      palaceCamera.position.copy(DOOR_CAM_POS);
+
+      palaceRenderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      palaceRenderer.setSize(window.innerWidth, window.innerHeight);
+      palaceRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      palaceRenderer.shadowMap.enabled = true;
+      palaceRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      palaceRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+      palaceRenderer.toneMappingExposure = 1.22;
+      palaceRenderer.physicallyCorrectLights = true;
+      container.appendChild(palaceRenderer.domElement);
+
+      // OrbitControls configured for natural first-person look & smooth palace exploration
+      palaceControls = new THREE.OrbitControls(palaceCamera, palaceRenderer.domElement);
+      palaceControls.target.copy(DOOR_LOOK_AT);
+      palaceControls.enableDamping = true;
+      palaceControls.dampingFactor = 0.06;
+      palaceControls.maxPolarAngle = Math.PI * 0.54;
+      palaceControls.minPolarAngle = Math.PI * 0.22;
+      palaceControls.minDistance = 2;
+      palaceControls.maxDistance = 24;
+      palaceControls.rotateSpeed = -0.45; // Natural drag-to-look-around feel
+
+      buildPalaceArchitecture();
+      buildPalaceAbayaDisplays();
+      setupPalaceLighting();
+      createHotspotElements();
+    }
+
+    function buildPalaceArchitecture() {
+      const floorTex = createMarbleTexture('#181512', '#D4AF37', true);
+      floorTex.repeat.set(10, 14);
+
+      const pillarTex = createMarbleTexture('#F2ECE1', '#BFA373', false);
+      pillarTex.repeat.set(2, 6);
+
+      // 1. Grand Polished Italian Marble & Gold Inlaid Floor (Physical Reflections)
+      const floorGeo = new THREE.PlaneGeometry(34, 48);
+      const floorMat = new THREE.MeshPhysicalMaterial({
+        map: floorTex,
+        roughness: 0.14,
+        metalness: 0.25,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.12
+      });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      palaceScene.add(floor);
+
+      // 2. Royal Crimson Velvet Carpet Runner from Entrance Doorway
+      const carpetTex = createRoyalCarpetTexture();
+      const carpetGeo = new THREE.PlaneGeometry(4.4, 34);
+      const carpetMat = new THREE.MeshPhysicalMaterial({
+        map: carpetTex,
+        roughness: 0.92,
+        metalness: 0.04,
+        sheen: new THREE.Color('#8B1A2E')
+      });
+      const carpet = new THREE.Mesh(carpetGeo, carpetMat);
+      carpet.rotation.x = -Math.PI / 2;
+      carpet.position.set(0, 0.015, -3);
+      carpet.receiveShadow = true;
+      palaceScene.add(carpet);
+
+      // Gold Trim Borders on Carpet
+      [-2.25, 2.25].forEach((xPos) => {
+        const trim = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.14, 34),
+          new THREE.MeshStandardMaterial({ color: '#D4AF37', metalness: 0.88, roughness: 0.22 })
+        );
+        trim.rotation.x = -Math.PI / 2;
+        trim.position.set(xPos, 0.02, -3);
+        palaceScene.add(trim);
+      });
+
+      // 3. Grand Palace Entrance Doorway Arch & Carved Doors Framing the View
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: '#D4AF37',
+        metalness: 0.9,
+        roughness: 0.18
+      });
+      const darkWoodMat = new THREE.MeshStandardMaterial({
+        color: '#1A110B',
+        roughness: 0.4,
+        metalness: 0.25
+      });
+
+      // Foreground Marble Entrance Archway framing the visitor standing on the threshold
+      const entranceArch = new THREE.Mesh(
+        new THREE.TorusGeometry(4.6, 0.36, 16, 48, Math.PI),
+        goldMat
+      );
+      entranceArch.position.set(0, 4.2, 9.8);
+      palaceScene.add(entranceArch);
+
+      [-4.6, 4.6].forEach((archX) => {
+        const jamb = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 4.4, 24), goldMat);
+        jamb.position.set(archX, 2.2, 9.8);
+        palaceScene.add(jamb);
+      });
+
+      // Left & Right Open Royal Doors framing the entrance view
+      [-3.4, 3.4].forEach((sideX, idx) => {
+        const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(2.6, 7.5, 0.25), darkWoodMat);
+        doorLeaf.position.set(sideX, 3.75, 13.2);
+        doorLeaf.rotation.y = idx === 0 ? 0.55 : -0.55;
+        palaceScene.add(doorLeaf);
+
+        // Gold ornamental ring on door
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.05, 16, 32), goldMat);
+        ring.position.set(sideX * 0.88, 2.5, 12.6);
+        ring.rotation.y = idx === 0 ? 0.55 : -0.55;
+        palaceScene.add(ring);
+      });
+
+      // 4. Colonnade of Marble Pillars & Moorish Arches along both sides of the Hall
+      const marbleMat = new THREE.MeshPhysicalMaterial({
+        map: pillarTex,
+        roughness: 0.2,
+        metalness: 0.08,
+        clearcoat: 0.65,
+        clearcoatRoughness: 0.15
+      });
+
+      const zPositions = [6, -1, -8, -15, -22];
+      zPositions.forEach((zPos) => {
+        [-11, 11].forEach((xPos) => {
+          // Column Base
+          const base = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.7, 1.4), goldMat);
+          base.position.set(xPos, 0.35, zPos);
+          palaceScene.add(base);
+
+          // Main Marble Shaft
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.54, 8.2, 24), marbleMat);
+          col.position.set(xPos, 4.5, zPos);
+          col.castShadow = true;
+          palaceScene.add(col);
+
+          // Gold Capital
+          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.48, 0.75, 24), goldMat);
+          cap.position.set(xPos, 8.8, zPos);
+          palaceScene.add(cap);
+        });
+
+        // Overhead Golden Arch spanning the hall
+        const arch = new THREE.Mesh(
+          new THREE.TorusGeometry(11, 0.22, 12, 48, Math.PI),
+          goldMat
+        );
+        arch.position.set(0, 9.0, zPos);
+        palaceScene.add(arch);
+      });
+
+      // 5. Grand Back Royal Wall with "قصر هيامي الملكي | ROOH" Crest
+      const backWall = new THREE.Mesh(
+        new THREE.BoxGeometry(26, 13, 0.8),
+        new THREE.MeshStandardMaterial({ color: '#14100C', roughness: 0.5 })
+      );
+      backWall.position.set(0, 6.5, -24.5);
+      palaceScene.add(backWall);
+
+      // Royal Emblem Texture on Back Wall
+      const crestCanvas = document.createElement('canvas');
+      crestCanvas.width = 1024;
+      crestCanvas.height = 512;
+      const cctx = crestCanvas.getContext('2d');
+      cctx.fillStyle = '#120E0A';
+      cctx.fillRect(0, 0, 1024, 512);
+      cctx.strokeStyle = '#D4AF37';
+      cctx.lineWidth = 8;
+      cctx.strokeRect(24, 24, 976, 464);
+
+      cctx.fillStyle = '#D4AF37';
+      cctx.font = 'bold 80px Amiri, serif';
+      cctx.textAlign = 'center';
+      cctx.fillText('قصر هيامي الملكي', 512, 220);
+
+      cctx.fillStyle = '#F3E5AB';
+      cctx.font = 'bold 54px Amiri, serif';
+      cctx.fillText('R O O H', 512, 315);
+
+      cctx.fillStyle = '#A89060';
+      cctx.font = '26px Tajawal, sans-serif';
+      cctx.fillText('دار العبايات الملكية الفاخرة', 512, 388);
+
+      const crestTex = new THREE.CanvasTexture(crestCanvas);
+      const crestBoard = new THREE.Mesh(
+        new THREE.PlaneGeometry(8.5, 4.25),
+        new THREE.MeshStandardMaterial({ map: crestTex, roughness: 0.3, metalness: 0.4 })
+      );
+      crestBoard.position.set(0, 5.2, -24.05);
+      palaceScene.add(crestBoard);
+
+      // 6. Grand Crystal & Gold Chandeliers
+      chandelierGroup = new THREE.Group();
+      [-4, -14].forEach((zCh) => {
+        const ch = createChandelier(goldMat);
+        ch.position.set(0, 9.6, zCh);
+        chandelierGroup.add(ch);
+      });
+      palaceScene.add(chandelierGroup);
+    }
+
+    function createChandelier(goldMat) {
+      const group = new THREE.Group();
+      const crystalMat = new THREE.MeshStandardMaterial({
+        color: '#FFF6D6',
+        emissive: '#FFCC55',
+        emissiveIntensity: 0.85,
+        roughness: 0.1
+      });
+
+      // Chain
+      const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.2, 8), goldMat);
+      chain.position.y = 1.1;
+      group.add(chain);
+
+      // Tiers
+      [1.8, 1.2, 0.65].forEach((radius, idx) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.05, 12, 36), goldMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = -idx * 0.65;
+        group.add(ring);
+
+        const count = 14 - idx * 3;
+        for (let i = 0; i < count; i++) {
+          const angle = (i / count) * Math.PI * 2;
+          const bulb = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), crystalMat);
+          bulb.position.set(
+            Math.cos(angle) * radius,
+            -idx * 0.65 - 0.12,
+            Math.sin(angle) * radius
+          );
+          group.add(bulb);
+        }
+      });
+
+      return group;
+    }
+
+    /**
+     * Builds a Photorealistic Sculpted 3D Abaya Gown with Natural Drapery Folds & Silk/Velvet Sheen
+     */
+    function buildSculptedAbayaMesh(abayaData, colorObj, highDetail = false) {
+      const group = new THREE.Group();
+
+      const { map, bumpMap, roughnessMap } = createAbayaPBRMaps(
+        colorObj.hex,
+        colorObj.thread,
+        abayaData.embroideryStyle
+      );
+
+      const isVelvet = abayaData.materialType === 'royal_velvet';
+
+      const abayaMat = new THREE.MeshPhysicalMaterial({
+        map,
+        bumpMap,
+        bumpScale: highDetail ? 0.024 : 0.012,
+        roughnessMap,
+        roughness: isVelvet ? 0.88 : 0.62,
+        metalness: 0.18,
+        sheen: new THREE.Color(colorObj.sheen || '#D4AF37'),
+        side: THREE.DoubleSide
+      });
+
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: '#D4AF37',
+        metalness: 0.9,
+        roughness: 0.18
+      });
+
+      // 1. Sculpted Dress / Abaya Main Flowing Robe with Realistic Vertical Drapery Folds
+      const robePoints = [
+        new THREE.Vector2(0.58, 0.0),   // Wide flowing hem
+        new THREE.Vector2(0.50, 0.45),  // Lower flare
+        new THREE.Vector2(0.40, 1.05),  // Knee/Hip drape
+        new THREE.Vector2(0.31, 1.55),  // Waist taper
+        new THREE.Vector2(0.35, 1.95),  // Bust/Chest
+        new THREE.Vector2(0.38, 2.22),  // Shoulders
+        new THREE.Vector2(0.16, 2.34)   // Neckline collar
+      ];
+      const segs = highDetail ? 96 : 48;
+      const robeGeo = new THREE.LatheGeometry(robePoints, segs);
+
+      // Displace vertices radially to sculpt organic fabric drapery pleats/folds
+      const posAttr = robeGeo.attributes.position;
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i);
+        const vy = posAttr.getY(i);
+        const vz = posAttr.getZ(i);
+        const angle = Math.atan2(vz, vx);
+        // Stronger folds near the bottom hem, smooth near shoulders
+        const heightFactor = Math.max(0, 1 - vy / 2.25);
+        const pleatWave = Math.sin(angle * 14) * 0.018 * heightFactor;
+        const r = Math.hypot(vx, vz);
+        if (r > 0.01) {
+          const scaleR = (r + pleatWave) / r;
+          posAttr.setX(i, vx * scaleR);
+          posAttr.setZ(i, vz * scaleR);
+        }
+      }
+      robeGeo.computeVertexNormals();
+      // Natural human torso depth-to-width ratio
+      robeGeo.scale(1.06, 1.0, 0.72);
+
+      const robeMesh = new THREE.Mesh(robeGeo, abayaMat);
+      robeMesh.castShadow = true;
+      robeMesh.receiveShadow = true;
+      robeMesh.name = 'abayaBody';
+      group.add(robeMesh);
+
+      // 2. Flowing Wide Sleeves (Left & Right)
+      [-1, 1].forEach((side) => {
+        const sleeveGeo = new THREE.CylinderGeometry(0.11, 0.25, 1.18, highDetail ? 40 : 20, 1, true);
+        const sleeve = new THREE.Mesh(sleeveGeo, abayaMat);
+        sleeve.position.set(side * 0.54, 1.72, 0.03);
+        sleeve.rotation.z = side * 0.36;
+        sleeve.rotation.x = -0.12;
+        sleeve.castShadow = true;
+        sleeve.name = 'abayaSleeve';
+        group.add(sleeve);
+
+        // Golden Embroidered Cuff Trim
+        const cuffGeo = new THREE.TorusGeometry(0.245, 0.016, 12, 32);
+        const cuff = new THREE.Mesh(cuffGeo, goldMat);
+        cuff.position.set(side * 0.74, 1.18, 0.09);
+        cuff.rotation.x = Math.PI / 2 - 0.12;
+        cuff.rotation.y = side * 0.36;
+        group.add(cuff);
+      });
+
+      // 3. Luxury Velvet & Gold Mannequin Neck / Headpiece Finial
+      const neckMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.14, 0.25, 24),
+        new THREE.MeshStandardMaterial({ color: '#1A1612', roughness: 0.4 })
+      );
+      neckMesh.position.y = 2.42;
+      group.add(neckMesh);
+
+      const finial = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 24), goldMat);
+      finial.scale.set(0.85, 1.25, 0.85);
+      finial.position.y = 2.62;
+      group.add(finial);
+
+      // Golden Waist Belt / Tassel Detail
+      const belt = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.015, 12, 36), goldMat);
+      belt.rotation.x = Math.PI / 2;
+      belt.scale.set(1.06, 0.74, 1);
+      belt.position.y = 1.56;
+      group.add(belt);
+
+      return group;
+    }
+
+    function buildPalaceAbayaDisplays() {
+      const pedestalMarble = new THREE.MeshStandardMaterial({
+        color: '#171411',
+        roughness: 0.22,
+        metalness: 0.35
+      });
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: '#D4AF37',
+        metalness: 0.88,
+        roughness: 0.22
+      });
+
+      ABAYA_COLLECTION.forEach((abaya) => {
+        const displayGroup = new THREE.Group();
+        displayGroup.position.set(abaya.palacePos.x, abaya.palacePos.y, abaya.palacePos.z);
+        displayGroup.rotation.y = abaya.palaceRotY;
+
+        // Marble Pedestal Base
+        const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.3, 0.35, 32), pedestalMarble);
+        ped.position.y = 0.175;
+        ped.receiveShadow = true;
+        displayGroup.add(ped);
+
+        // Glowing Gold Ring around Pedestal
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.03, 12, 48), goldMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = 0.36;
+        displayGroup.add(ring);
+
+        // Mannequin with Abaya on Pedestal
+        const mannequin = buildSculptedAbayaMesh(abaya, abaya.colors[0], false);
+        mannequin.position.y = 0.36;
+        mannequin.userData = { abayaId: abaya.id };
+        displayGroup.add(mannequin);
+
+        // Dedicated Overhead Warm Spotlight for each Abaya
+        const spot = new THREE.PointLight('#FFE39F', 1.35, 7);
+        spot.position.set(0, 4.2, 0.9);
+        displayGroup.add(spot);
+
+        // Invisible Hitbox Cylinder for easy clicking/tapping in 3D space
+        const hitBox = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.1, 1.1, 3.2, 16),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hitBox.position.y = 1.7;
+        hitBox.userData = { abayaId: abaya.id };
+        displayGroup.add(hitBox);
+        palaceAbayaMeshes.push(hitBox);
+
+        palaceScene.add(displayGroup);
+      });
+    }
+
+    function setupPalaceLighting() {
+      const ambient = new THREE.AmbientLight('#FFEAD0', 0.65);
+      palaceScene.add(ambient);
+
+      const hemi = new THREE.HemisphereLight('#FFF3D6', '#1F1810', 0.7);
+      palaceScene.add(hemi);
+
+      // Main Chandelier Warm Lights
+      const light1 = new THREE.PointLight('#FFD27D', 2.4, 28);
+      light1.position.set(0, 8.2, -3);
+      light1.castShadow = true;
+      palaceScene.add(light1);
+
+      const light2 = new THREE.PointLight('#FFD27D', 2.2, 28);
+      light2.position.set(0, 8.2, -14);
+      palaceScene.add(light2);
+
+      // Entrance Warm Welcome Light
+      const doorLight = new THREE.PointLight('#FFE6B3', 1.5, 18);
+      doorLight.position.set(0, 5.5, 9);
+      palaceScene.add(doorLight);
+    }
+
+    /**
+     * ============================================================================
+     * 4. 3D FLOATING HOTSPOTS IN PALACE (أسماء العبايات والأسعار بالدولار)
+     * ============================================================================
+     */
+    const hotspotElements = [];
+
+    function createHotspotElements() {
+      const layer = document.getElementById('hotspots-layer');
+      layer.innerHTML = '';
+      hotspotElements.length = 0;
+
+      ABAYA_COLLECTION.forEach((abaya) => {
+        const el = document.createElement('div');
+        el.className = 'hotspot-tag';
+        el.innerHTML = `
+          <div class="luxury-glass pulse-ring rounded-2xl px-3.5 py-2 border border-royalGold/60 flex items-center gap-2.5 shadow-xl">
+            <div class="w-2.5 h-2.5 rounded-full bg-royalGold shrink-0"></div>
+            <div class="text-right">
+              <div class="font-amiri text-sm sm:text-base font-bold text-champagne leading-tight">${abaya.name}</div>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span class="text-xs font-extrabold text-royalGold">$${abaya.price}</span>
+                <span class="text-[10px] text-stone-300">• استعراض 3D</span>
+              </div>
+            </div>
+          </div>
+          <div class="w-0.5 h-4 bg-gradient-to-b from-royalGold to-transparent mx-auto"></div>
+        `;
+        el.addEventListener('click', () => openMannequinStudio(abaya.id));
+        layer.appendChild(el);
+
+        hotspotElements.push({
+          el,
+          worldPos: new THREE.Vector3(abaya.palacePos.x, 3.35, abaya.palacePos.z)
+        });
+      });
+    }
+
+    function updateHotspotsPosition() {
+      if (state.isStudioOpen || !palaceCamera) return;
+
+      hotspotElements.forEach(({ el, worldPos }) => {
+        const projected = worldPos.clone().project(palaceCamera);
+        // Hide if behind camera
+        if (projected.z > 1) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          return;
+        }
+        const x = (projected.x * 0.5 + 0.5) * window.innerWidth;
+        const y = (-(projected.y * 0.5) + 0.5) * window.innerHeight;
+
+        el.style.opacity = '1';
+        el.style.pointerEvents = 'auto';
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 5. 3D MANNEQUIN & EMBROIDERY CLOSE-UP STUDIO ENGINE
+     * ============================================================================
+     */
+    let studioScene, studioCamera, studioRenderer, studioControls;
+    let studioMannequinGroup = null;
+    let studioTargetCamPos = null;
+    let studioTargetLookAt = null;
+
+    function initStudio3D() {
+      const container = document.getElementById('mannequin-canvas-container');
+      studioScene = new THREE.Scene();
+
+      studioCamera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 50);
+      studioCamera.position.set(0, 1.55, 3.8);
+
+      studioRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      studioRenderer.setSize(container.clientWidth, container.clientHeight);
+      studioRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      studioRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+      studioRenderer.toneMappingExposure = 1.25;
+      container.appendChild(studioRenderer.domElement);
+
+      studioControls = new THREE.OrbitControls(studioCamera, studioRenderer.domElement);
+      studioControls.target.set(0, 1.38, 0);
+      studioControls.enableDamping = true;
+      studioControls.dampingFactor = 0.06;
+      studioControls.minDistance = 0.75; // Deep zoom for close-up embroidery inspection!
+      studioControls.maxDistance = 5.5;
+      studioControls.maxPolarAngle = Math.PI * 0.85;
+
+      // Studio Stage Pedestal
+      const stageGeo = new THREE.CylinderGeometry(1.1, 1.2, 0.12, 48);
+      const stageMat = new THREE.MeshStandardMaterial({
+        color: '#161310',
+        metalness: 0.5,
+        roughness: 0.25
+      });
+      const stage = new THREE.Mesh(stageGeo, stageMat);
+      stage.position.y = -0.06;
+      studioScene.add(stage);
+
+      const goldRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.12, 0.02, 16, 64),
+        new THREE.MeshStandardMaterial({ color: '#D4AF37', metalness: 0.9, roughness: 0.18 })
+      );
+      goldRing.rotation.x = Math.PI / 2;
+      studioScene.add(goldRing);
+
+      // Studio Three-Point Luxury Lighting (Highlights metallic gold/silver embroidery)
+      const amb = new THREE.AmbientLight('#FFF5E4', 0.75);
+      studioScene.add(amb);
+
+      const keyLight = new THREE.SpotLight('#FFF0D4', 2.2);
+      keyLight.position.set(2.5, 4.2, 3.5);
+      studioScene.add(keyLight);
+
+      const rimLight = new THREE.PointLight('#D4AF37', 1.6, 10);
+      rimLight.position.set(-2.5, 2.8, -2.5);
+      studioScene.add(rimLight);
+
+      const embroideryFrontLight = new THREE.PointLight('#FFFFFF', 1.1, 6);
+      embroideryFrontLight.position.set(0, 1.8, 2.2);
+      studioScene.add(embroideryFrontLight);
+    }
+
+    function renderStudioMannequin() {
+      if (!studioScene) initStudio3D();
+
+      if (studioMannequinGroup) {
+        studioScene.remove(studioMannequinGroup);
+      }
+
+      studioMannequinGroup = buildSculptedAbayaMesh(state.currentAbaya, state.selectedColor, true);
+      studioScene.add(studioMannequinGroup);
+
+      // Resize renderer properly once visible
+      const container = document.getElementById('mannequin-canvas-container');
+      if (container.clientWidth > 0 && container.clientHeight > 0) {
+        studioCamera.aspect = container.clientWidth / container.clientHeight;
+        studioCamera.updateProjectionMatrix();
+        studioRenderer.setSize(container.clientWidth, container.clientHeight);
+      }
+    }
+
+    function setStudioCameraPreset(preset) {
+      studioTargetCamPos = new THREE.Vector3();
+      studioTargetLookAt = new THREE.Vector3();
+
+      switch (preset) {
+        case 'embroidery': // Close-up zoom on chest & placket embroidery
+          studioTargetCamPos.set(0.22, 1.88, 1.18);
+          studioTargetLookAt.set(0.08, 1.82, 0.25);
+          break;
+        case 'sleeves': // Close-up on wide embroidered sleeves
+          studioTargetCamPos.set(1.35, 1.55, 1.35);
+          studioTargetLookAt.set(0.55, 1.45, 0.05);
+          break;
+        case 'back': // 180 degree rear view
+          studioTargetCamPos.set(0, 1.55, -3.6);
+          studioTargetLookAt.set(0, 1.38, 0);
+          break;
+        case 'full':
+        default:
+          studioTargetCamPos.set(0, 1.55, 3.8);
+          studioTargetLookAt.set(0, 1.38, 0);
+          break;
+      }
+
+      // Update active button styling
+      document.querySelectorAll('.cam-preset-btn').forEach((btn) => {
+        if (btn.dataset.cam === preset) {
+          btn.classList.add('border-royalGold', 'bg-royalGold/20', 'text-champagne');
+          btn.classList.remove('text-stone-200');
+        } else {
+          btn.classList.remove('border-royalGold', 'bg-royalGold/20', 'text-champagne');
+          btn.classList.add('text-stone-200');
+        }
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 6. UI INTERACTIONS, STUDIO OPENING & ROYAL SHOPPING BAG
+     * ============================================================================
+     */
+    function buildAbayaDock() {
+      const dock = document.getElementById('abaya-dock');
+      dock.innerHTML = '';
+
+      ABAYA_COLLECTION.forEach((abaya) => {
+        const card = document.createElement('button');
+        card.className = 'shrink-0 flex items-center gap-3 px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-royalGold/15 border border-royalGold/25 hover:border-royalGold transition text-right cursor-pointer group';
+        card.innerHTML = `
+          <div class="w-9 h-9 rounded-lg border border-royalGold/40 flex items-center justify-center shrink-0" style="background:${abaya.defaultColor}">
+            <span class="font-amiri text-xs font-bold text-royalGold">✦</span>
+          </div>
+          <div>
+            <div class="font-amiri text-sm font-bold text-champagne group-hover:text-royalGold transition">${abaya.name}</div>
+            <div class="text-xs font-bold text-royalGold">$${abaya.price}</div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          // Smoothly fly camera toward Abaya in palace, then open studio
+          flyToAbayaAndOpen(abaya);
+        });
+        dock.appendChild(card);
+      });
+    }
+
+    function flyToAbayaAndOpen(abaya) {
+      state.isAutoTour = false;
+      document.getElementById('tour-label').textContent = 'جولة بالقصر';
+
+      targetCamPos = new THREE.Vector3(
+        abaya.palacePos.x * 0.65,
+        2.15,
+        abaya.palacePos.z + 3.6
+      );
+      targetLookAt = new THREE.Vector3(abaya.palacePos.x, 1.85, abaya.palacePos.z);
+
+      setTimeout(() => {
+        openMannequinStudio(abaya.id);
+      }, 650);
+    }
+
+    function openMannequinStudio(abayaId) {
+      const abaya = ABAYA_COLLECTION.find((a) => a.id === abayaId) || ABAYA_COLLECTION[0];
+      state.currentAbaya = abaya;
+      state.selectedColor = abaya.colors[0];
+      state.selectedSize = 'M';
+      state.isStudioOpen = true;
+
+      // Populate UI Details
+      document.getElementById('studio-badge').textContent = abaya.badge;
+      document.getElementById('studio-code').textContent = abaya.code;
+      document.getElementById('studio-title').textContent = abaya.name;
+      document.getElementById('studio-price').textContent = `$${abaya.price}`;
+      document.getElementById('studio-desc').textContent = `${abaya.description} (${abaya.fabric}).`;
+
+      // Perfume Pairing Info
+      document.getElementById('perfume-name').textContent = abaya.perfume.name;
+      document.getElementById('perfume-price').textContent = `$${abaya.perfume.price}`;
+      document.getElementById('perfume-notes').textContent = `النوتات العطرية: ${abaya.perfume.notes}`;
+      document.getElementById('perfume-reason').textContent = abaya.perfume.reason;
+
+      renderColorSwatches();
+      renderSizePills();
+
+      const studioEl = document.getElementById('mannequin-studio');
+      studioEl.classList.remove('hidden');
+
+      renderStudioMannequin();
+      setStudioCameraPreset('full');
+    }
+
+    function renderColorSwatches() {
+      const container = document.getElementById('color-swatches');
+      container.innerHTML = '';
+      document.getElementById('selected-color-name').textContent = state.selectedColor.name;
+
+      state.currentAbaya.colors.forEach((col) => {
+        const isSelected = col.name === state.selectedColor.name;
+        const btn = document.createElement('button');
+        btn.className = `w-10 h-10 rounded-full flex items-center justify-center transition transform cursor-pointer ${
+          isSelected ? 'ring-2 ring-royalGold ring-offset-2 ring-offset-[#110F0D] scale-110' : 'opacity-80 hover:opacity-100 border border-white/25'
+        }`;
+        btn.style.backgroundColor = col.hex;
+        btn.title = col.name;
+
+        // Inner metallic thread dot indicator
+        const dot = document.createElement('span');
+        dot.className = 'w-2.5 h-2.5 rounded-full shadow';
+        dot.style.backgroundColor = col.thread;
+        btn.appendChild(dot);
+
+        btn.addEventListener('click', () => {
+          state.selectedColor = col;
+          renderColorSwatches();
+          renderStudioMannequin();
+          showToast(`تم تغيير اللون إلى: ${col.name}`);
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function renderSizePills() {
+      const container = document.getElementById('size-pills');
+      container.innerHTML = '';
+
+      SIZES.forEach((size) => {
+        const active = size === state.selectedSize;
+        const btn = document.createElement('button');
+        btn.className = `py-2.5 rounded-xl text-sm font-bold border transition cursor-pointer ${
+          active
+            ? 'border-royalGold bg-royalGold text-obsidian shadow-lg'
+            : 'border-stone-700 bg-stone-900/60 text-stone-300 hover:border-royalGold/60'
+        }`;
+        btn.textContent = size;
+        btn.addEventListener('click', () => {
+          state.selectedSize = size;
+          renderSizePills();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    // Shopping Bag Management
+    function addToBag(item) {
+      state.bag.push({ ...item, uid: Date.now() + Math.random() });
+      updateBagUI();
+      showToast(`تمت إضافة "${item.name}" إلى الحقيبة الملكية`);
+    }
+
+    function removeFromBag(uid) {
+      state.bag = state.bag.filter((i) => i.uid !== uid);
+      updateBagUI();
+    }
+
+    function updateBagUI() {
+      document.getElementById('bag-count').textContent = state.bag.length;
+      const container = document.getElementById('bag-items-container');
+      const totalEl = document.getElementById('bag-total');
+
+      if (state.bag.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 text-stone-400">
+            <span class="font-amiri text-4xl text-royalGold/40 mb-2">ROOH</span>
+            <p class="text-sm">حقيبتك الملكية فارغة حالياً</p>
+            <p class="text-xs mt-1">اختر عباية من بهو القصر لتبدأ تجربتك</p>
+          </div>
+        `;
+        totalEl.textContent = '$0';
+        return;
+      }
+
+      let total = 0;
+      container.innerHTML = '';
+
+      state.bag.forEach((item) => {
+        total += item.price;
+        const row = document.createElement('div');
+        row.className = 'p-3.5 rounded-2xl bg-white/[0.04] border border-royalGold/25 flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl border border-royalGold/40 flex items-center justify-center shrink-0" style="background:${item.colorHex || '#1E1710'}">
+              <span class="text-royalGold text-sm">${item.type === 'perfume' ? '✦' : '♛'}</span>
+            </div>
+            <div class="min-w-0">
+              <h4 class="font-amiri text-base font-bold text-champagne truncate">${item.name}</h4>
+              <p class="text-xs text-stone-400 truncate">${item.meta}</p>
+              <span class="text-sm font-bold text-royalGold">$${item.price}</span>
+            </div>
+          </div>
+          <button class="text-stone-400 hover:text-red-400 p-1.5 cursor-pointer" title="حذف">✕</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => removeFromBag(item.uid));
+        container.appendChild(row);
+      });
+
+      totalEl.textContent = `$${total}`;
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-message').textContent = msg;
+      box.classList.remove('opacity-0', '-translate-y-3');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', '-translate-y-3');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    /**
+     * ============================================================================
+     * 7. SUBTLE AMBIENT PALACE AUDIO (Web Audio API - No External Files)
+     * ============================================================================
+     */
+    let audioCtx = null;
+    let ambientGain = null;
+
+    function togglePalaceAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        ambientGain = audioCtx.createGain();
+        ambientGain.gain.value = 0.06;
+        ambientGain.connect(audioCtx.destination);
+
+        // Warm Arabian Hijaz-inspired drone chord (D3, A3, Eb4, F#4)
+        const freqs = [146.83, 220.0, 311.13, 369.99];
+        freqs.forEach((f) => {
+          const osc = audioCtx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.value = f;
+          osc.connect(ambientGain);
+          osc.start();
+        });
+      }
+
+      state.soundEnabled = !state.soundEnabled;
+      if (state.soundEnabled) {
+        audioCtx.resume();
+        document.getElementById('sound-icon-off').classList.add('hidden');
+        document.getElementById('sound-icon-on').classList.remove('hidden');
+        showToast('تم تفعيل الأجواء الصوتية الملكية');
+      } else {
+        audioCtx.suspend();
+        document.getElementById('sound-icon-on').classList.add('hidden');
+        document.getElementById('sound-icon-off').classList.remove('hidden');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 8. RAYCASTING & MAIN ANIMATION LOOP
+     * ============================================================================
+     */
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+
+    function setupEvents() {
+      // Detect click vs drag on Palace Canvas
+      const palaceEl = palaceRenderer.domElement;
+      palaceEl.addEventListener('pointerdown', (e) => {
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+        targetCamPos = null; // Cancel camera fly-to when user manually drags
+      });
+
+      palaceEl.addEventListener('pointerup', (e) => {
+        const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+        if (dist > 6 || state.isStudioOpen) return;
+
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointer, palaceCamera);
+
+        const hits = raycaster.intersectObjects(palaceAbayaMeshes);
+        if (hits.length > 0) {
+          const abayaId = hits[0].object.userData.abayaId;
+          openMannequinStudio(abayaId);
+        }
+      });
+
+      // Reset to Entrance Doorway
+      document.getElementById('btn-reset-door').addEventListener('click', () => {
+        state.isAutoTour = false;
+        document.getElementById('tour-label').textContent = 'جولة بالقصر';
+        targetCamPos = DOOR_CAM_POS.clone();
+        targetLookAt = DOOR_LOOK_AT.clone();
+        showToast('عدت إلى مدخل قصر هيامي الملكي');
+      });
+
+      // Toggle Auto Palace Tour
+      document.getElementById('btn-auto-tour').addEventListener('click', () => {
+        state.isAutoTour = !state.isAutoTour;
+        targetCamPos = null;
+        document.getElementById('tour-label').textContent = state.isAutoTour ? 'إيقاف الجولة' : 'جولة بالقصر';
+      });
+
+      // Sound Toggle
+      document.getElementById('btn-sound').addEventListener('click', togglePalaceAudio);
+
+      // Studio Controls
+      document.getElementById('btn-close-studio').addEventListener('click', () => {
+        state.isStudioOpen = false;
+        document.getElementById('mannequin-studio').classList.add('hidden');
+      });
+
+      document.querySelectorAll('.cam-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.isMannequinSpinning = false;
+          setStudioCameraPreset(btn.dataset.cam);
+        });
+      });
+
+      document.getElementById('btn-toggle-spin').addEventListener('click', (e) => {
+        state.isMannequinSpinning = !state.isMannequinSpinning;
+        e.target.classList.toggle('bg-royalGold/25', state.isMannequinSpinning);
+      });
+
+      document.getElementById('btn-size-guide').addEventListener('click', () => {
+        document.getElementById('size-guide-box').classList.toggle('hidden');
+      });
+
+      // Add Abaya to Bag
+      document.getElementById('btn-add-abaya').addEventListener('click', () => {
+        addToBag({
+          type: 'abaya',
+          name: state.currentAbaya.name,
+          price: state.currentAbaya.price,
+          colorHex: state.selectedColor.hex,
+          meta: `اللون: ${state.selectedColor.name} • القياس: ${state.selectedSize}`
+        });
+      });
+
+      // Add Matching Perfume to Bag
+      document.getElementById('btn-add-perfume').addEventListener('click', () => {
+        const p = state.currentAbaya.perfume;
+        addToBag({
+          type: 'perfume',
+          name: p.name,
+          price: p.price,
+          colorHex: '#3B280C',
+          meta: `عطر مرفق لـ ${state.currentAbaya.name}`
+        });
+      });
+
+      // Shopping Bag Drawer Open/Close
+      document.getElementById('btn-open-bag').addEventListener('click', () => {
+        updateBagUI();
+        document.getElementById('bag-drawer').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-bag').addEventListener('click', () => {
+        document.getElementById('bag-drawer').classList.add('hidden');
+      });
+      document.getElementById('bag-backdrop').addEventListener('click', () => {
+        document.getElementById('bag-drawer').classList.add('hidden');
+      });
+
+      document.getElementById('btn-checkout').addEventListener('click', () => {
+        if (state.bag.length === 0) {
+          showToast('يرجى إضافة قطعة واحدة على الأقل أولاً');
+          return;
+        }
+        state.bag = [];
+        updateBagUI();
+        document.getElementById('bag-drawer').classList.add('hidden');
+        showToast('شكراً لتسوقك من قصر هيامي الملكي | ROOH — تم استلام طلبك بنجاح');
+      });
+
+      // Subtle First-Person Mouse Parallax when standing at the Palace Entrance
+      window.addEventListener('pointermove', (e) => {
+        if (state.isStudioOpen) return;
+        mouseParallax.x = (e.clientX / window.innerWidth - 0.5) * 0.45;
+        mouseParallax.y = (e.clientY / window.innerHeight - 0.5) * 0.25;
+      });
+
+      // Responsive Resize
+      window.addEventListener('resize', () => {
+        if (palaceCamera && palaceRenderer) {
+          palaceCamera.aspect = window.innerWidth / window.innerHeight;
+          palaceCamera.updateProjectionMatrix();
+          palaceRenderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        if (studioCamera && studioRenderer && state.isStudioOpen) {
+          const c = document.getElementById('mannequin-canvas-container');
+          studioCamera.aspect = c.clientWidth / c.clientHeight;
+          studioCamera.updateProjectionMatrix();
+          studioRenderer.setSize(c.clientWidth, c.clientHeight);
+        }
+      });
+    }
+
+    let clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      if (!state.isStudioOpen) {
+        // Gentle chandelier sway
+        if (chandelierGroup) {
+          chandelierGroup.rotation.z = Math.sin(elapsed * 0.6) * 0.015;
+        }
+
+        // Smooth camera fly-to animation
+        if (targetCamPos && targetLookAt) {
+          palaceCamera.position.lerp(targetCamPos, 0.06);
+          palaceControls.target.lerp(targetLookAt, 0.06);
+          if (palaceCamera.position.distanceTo(targetCamPos) < 0.08) {
+            targetCamPos = null;
+          }
+        } else if (state.isAutoTour) {
+          // Royal Auto Tour gliding smoothly through the hall
+          palaceCamera.position.x = Math.sin(elapsed * 0.25) * 4.5;
+          palaceCamera.position.z = 5 - ((Math.sin(elapsed * 0.18) + 1) * 0.5) * 14;
+          palaceControls.target.set(0, 2.0, palaceCamera.position.z - 8);
+        } else {
+          // Gentle immersive breathing & mouse parallax at the doorway
+          palaceControls.target.x += (mouseParallax.x - (palaceControls.target.x - DOOR_LOOK_AT.x)) * 0.03;
+        }
+
+        palaceControls.update();
+        palaceRenderer.render(palaceScene, palaceCamera);
+        updateHotspotsPosition();
+      } else if (studioRenderer && studioScene) {
+        // Studio 3D Mannequin Loop
+        if (studioMannequinGroup && state.isMannequinSpinning) {
+          studioMannequinGroup.rotation.y += 0.012;
+        }
+
+        if (studioTargetCamPos && studioTargetLookAt) {
+          studioCamera.position.lerp(studioTargetCamPos, 0.09);
+          studioControls.target.lerp(studioTargetLookAt, 0.09);
+          if (studioCamera.position.distanceTo(studioTargetCamPos) < 0.03) {
+            studioTargetCamPos = null;
+          }
+        }
+
+        studioControls.update();
+        studioRenderer.render(studioScene, studioCamera);
+      }
+    }
+
+    // Boot Sequence on Window Load
+    window.onload = function () {
+      const bar = document.getElementById('loader-bar');
+      const text = document.getElementById('loader-text');
+      const enterBtn = document.getElementById('enter-palace-btn');
+
+      bar.style.width = '45%';
+
+      setTimeout(() => {
+        initPalace3D();
+        buildAbayaDock();
+        setupEvents();
+        bar.style.width = '100%';
+        text.textContent = 'اكتمل تجهيز بهو القصر الملكي';
+        enterBtn.classList.remove('hidden');
+        animate();
+      }, 450);
+
+      enterBtn.addEventListener('click', () => {
+        const loader = document.getElementById('loading-screen');
+        loader.style.opacity = '0';
+        setTimeout(() => loader.remove(), 950);
+      });
+    };
+  </script>
+</body>
+</html>
