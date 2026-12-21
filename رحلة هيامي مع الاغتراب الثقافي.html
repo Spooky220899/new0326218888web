@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رحلة هيامي مع الاغتراب الثقافي</title>
+<meta name="claude:search" content="شرح تفاعلي مبسّط بالعربية لبحث عن الاغتراب الثقافي لدى الشباب الجامعي في ظل العولمة. محطات متتالية بتصميم وردي مع أمثلة وعبارات تشجيعية واختبار قصير.">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffe9f1;--card:#fff8fb;--ink:#4a1830;--rose:#b01e5c;--pink:#f48fb5;--soft:#ffd3e3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a0e1c;--card:#3b1629;--ink:#ffe3ee;--rose:#ff8fbb;--pink:#c4477a;--soft:#5a213d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#2a0e1c;--card:#3b1629;--ink:#ffe3ee;--rose:#ff8fbb;--pink:#c4477a;--soft:#5a213d;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.9 Tajawal,Tahoma,sans-serif}
+main{max-width:640px;margin:auto;padding:24px 16px}
+h1,h2{font-family:'Aref Ruqaa',serif;color:var(--rose);line-height:1.6;margin:0 0 8px}
+h1{font-size:2rem;text-align:center}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:12px 0}
+nav button{background:none;border:0;font-size:1.6rem;color:var(--pink);cursor:pointer;padding:2px 4px}
+nav button.on{color:var(--rose);transform:scale(1.35)}
+section{background:var(--card);border-radius:120px 120px 24px 24px;padding:48px 22px 24px;border:3px double var(--pink)}
+h2{text-align:center}
+.say{background:var(--soft);border-radius:20px 4px 20px 20px;padding:10px 16px;margin-top:18px;font-weight:700}
+.btn{font:700 1rem Tajawal,sans-serif;border:2px solid var(--rose);border-radius:99px;padding:8px 22px;background:var(--card);color:var(--rose);cursor:pointer}
+.row{display:flex;justify-content:space-between;margin-top:16px}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--rose)}
+details{border-bottom:1px dashed var(--pink);padding:6px 0}summary{cursor:pointer;font-weight:700;color:var(--rose)}
+.q button{display:block;width:100%;margin:6px 0;border-radius:14px}
+.bar{display:flex;gap:8px;align-items:center;font-size:.95rem}.bar span{flex:0 0 45%}.bar i{height:12px;border-radius:9px;background:var(--pink)}
+</style>
+</head>
+<body>
+<main>
+<h1>أهلاً يا هيامي 🌸</h1>
+<nav id="nav" aria-label="المحطات"></nav>
+<section id="box" aria-live="polite"></section>
+<div class="row"><button class="btn" id="prev">السابق</button><button class="btn" id="next">التالي</button></div>
+</main>
+<script>
+const d=(s,t)=>`<details><summary>${s}</summary><p>${t}</p></details>`;
+const b=(l,v)=>`<div class="bar"><span>${l}</span><i style="width:${v*9}%"></i><b>${v}</b></div>`;
+const S=[
+['شو قصة البحث؟',`<p>بحث للدكتور وليم طه (مجلة جامعة دمشق، 2026). سؤاله ببساطة: <b>هل العولمة عم تبعّد طلاب الجامعة عن ثقافتهم؟</b></p><p>درس 250 طالب وطالبة من قسم علم الاجتماع بجامعة تشرين، وطلع الجواب: <b>شوي، بدرجة متوسطة</b>.</p>`,'خطوة خطوة يا هيامي، الفكرة أسهل مما بتتخيلي 💗'],
+['المفاهيم الأساسية','<p>اكبسي على كل مفهوم:</p>'+d('العولمة','العالم صار متل قرية صغيرة: أفكار وأزياء وقيم بتنتقل بسرعة. مثال: ترند بيطلع ببلد وبيوصلك بنفس اليوم.')+d('الاغتراب الثقافي','إنك تحسّي حالك بعيدة عن ثقافة مجتمعك وتفضّلي الأجنبي عليها.')+d('أنواعه','جزئي (بالسلوك بس) أو كلي (بالفكر والسلوك). إيجابي (نقد بنّاء) أو سلبي (انسحاب أو رفض).')+d('الشباب الجامعي','تقريباً من 18 لـ25 سنة: مرحلة بناء الهوية وحب التجديد.'),'أربع كلمات وصار معك مفتاح البحث ✨'],
+['المشكلة والأهداف','<p><b>السؤال الرئيس:</b> ما مدى الاغتراب الثقافي عند الشباب الجامعي بظل العولمة؟</p><p>والأهداف أربعة: نعرف <b>درجته</b>، و<b>أسبابه</b>، و<b>مظاهره</b>، و<b>الفروق</b> حسب الجنس ومكان السكن.</p>'+d('الفرضيات','ما في فروق دالة حسب: الجنس، ومكان الإقامة الأصلي، ومكان الإقامة الحالي.')+d('الأهمية','نظرياً: بتغني علم اجتماع الشباب. عملياً: بتساعد الجامعات تحمي الهوية.'),'رتّبيها بذاكرتك: درجة، أسباب، مظاهر، فروق 🎀'],
+['النظرية والدراسات','<p>النظرية: <b>التفاعلية الرمزية</b>. يعني منتصرف مع الأشياء حسب معناها عنا. إذا صار اللبس أو الكلمة الأجنبية رمز "تطوّر"، منتبناه.</p>'+d('الدراسات السابقة','كنعان 2008، ملكاوي وزملاؤه 2009، الرواشدة، زرزر وزملاؤه 2021، ومويانو 2019. أغلبها ربط الإعلام والانفتاح بضعف الارتباط بالهوية.'),'النظرية هي النظارة اللي منشوف فيها النتائج 👓'],
+['كيف انعمل البحث؟','<p><b>المنهج:</b> الوصفي التحليلي (مسح بالعينة).</p><p><b>المجتمع:</b> 965 طالب، <b>العينة:</b> 250 (161 أنثى و89 ذكر).</p><p><b>الأداة:</b> مقياس من 30 عبارة بثلاث محاور، على سلم ليكرت الخماسي.</p><p><b>الثبات:</b> ألفا كرونباخ 0.796 يعني المقياس موثوق بشكل جيد.</p>','شفتي؟ حتى الإحصاء ممكن يكون لطيف 🌷'],
+['الأسباب والمظاهر','<p>المتوسط من 5، والدرجة العامة 3.2 (متوسطة).</p><h3>أقوى الأسباب</h3>'+b('المناهج ما بتعكس التراث',4.2)+b('مجاراة موضة السوشال',4.2)+b('المنصات الرقمية',4)+b('الخوف من التنمر',4)+'<h3>أبرز المظاهر</h3>'+b('كلمات أجنبية',4)+b('لبس من ثقافات عالمية',3.7)+b('صعوبة تحديد الهوية',3.6)+'<p>أما المشاركة بالفعاليات المحلية فضعيفة (1.9).</p>','نص الطريق ورا ظهرك، برافو عليكي 👑'],
+['الفروق بين الطلاب','<p>حسب نتائج البحث:</p><p>👩 الجنس: في فرق لصالح الإناث.</p><p>🏙️ السكن الأصلي: في فرق لصالح أهل المدينة.</p><p>🏠 السكن الحالي: ما في فرق، لأن الإنترنت واصل للكل.</p>'+d('انتبهي: نقطة للمناقشة الذكية','بعض أرقام جداول الفروق ما بتتطابق (متل F=52.36 مع دلالة 0.09)، والعينة أقل من الحد اللي بتعطيه المعادلة (حوالي 275). فاحكي عن هالنتائج بحذر.'),'ملاحظة النقد هي اللي بتميّز الطالبة الشاطرة 💎'],
+['المقترحات والخلاصة','<ul><li>مواد عن الثقافة والتراث المحلي.</li><li>أنشطة ورحلات وورشات بالجامعة.</li><li>إعلام ومحتوى محلي جذاب للشباب.</li><li>دور الأسرة بالتوعية.</li></ul><p><b>الخلاصة بجملة:</b> الشباب متأرجحين بين هويتهم والانفتاح على العالم، ولسا في مجال للتوازن.</p>','انفتحي على العالم وجذورك معك 🌺'],
+['اختبري حالك','<div class="q" id="q"></div>','مهما كانت نتيجتك، إنتِ عم تتقدمي 💖']];
+const Q=[['ما درجة الاغتراب الثقافي بالعينة؟',['مرتفعة','متوسطة','منخفضة'],1],['ما النظرية المستخدمة؟',['التفاعلية الرمزية','البنائية الوظيفية','الصراع'],0],['كم حجم العينة؟',['965','30','250'],2]];
+let n=0,q=0,score=0;
+const $=id=>document.getElementById(id);
+function quiz(){const e=$('q');if(q==Q.length){e.innerHTML=`<p>نتيجتك ${score} من ${Q.length} 🎉</p><button class="btn">عيدي الاختبار</button>`;e.lastChild.onclick=()=>{q=score=0;quiz()};return}
+const[t,o,a]=Q[q];e.innerHTML=`<p><b>${t}</b></p>`;o.forEach((x,i)=>{const k=document.createElement('button');k.className='btn';k.textContent=x;k.onclick=()=>{if(i==a)score++;e.innerHTML=`<p>${i==a?'صح يا قمر 🌟':'ولا يهمك، الجواب: '+o[a]}</p><button class="btn">كمّلي</button>`;e.lastChild.onclick=()=>{q++;quiz()}};e.append(k)})}
+function show(i){n=i;const[t,h,s]=S[i];$('box').innerHTML=`<h2>${t}</h2>${h}<div class="say">${s}</div>`;[...$('nav').children].forEach((x,j)=>{x.className=j==i?'on':'';x.textContent=j<=i?'♥':'♡'});$('prev').disabled=!i;$('next').disabled=i==S.length-1;if(i==S.length-1)quiz()}
+S.forEach(([t],i)=>{const x=document.createElement('button');x.title=t;x.setAttribute('aria-label',t);x.onclick=()=>show(i);$('nav').append(x)});
+$('prev').onclick=()=>show(n-1);$('next').onclick=()=>show(n+1);show(0);
+</script>
+</body>
+</html>
